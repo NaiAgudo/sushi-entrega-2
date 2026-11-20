@@ -1,0 +1,22 @@
+[
+    {
+        "username": "admin",
+        "password": "1234",
+        "nombre": "Administrador",
+        "pais": "España",
+        "telefono": "600000000",
+        "correo": "admin@admin.com",
+        "avatar": "avatar.svg",
+        "rol": "administrador"
+    },
+    {
+        "username": "nai",
+        "password": "1234",
+        "nombre": "Nai",
+        "pais": "España",
+        "telefono": "611111111",
+        "correo": "nai@gmail.com",
+        "avatar": "avatar.svg",
+        "rol": "cliente"
+    }
+]
