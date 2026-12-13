@@ -1,105 +1,227 @@
 <?php
 declare(strict_types=1);
 
+// Cargamos la configuración
+require_once __DIR__ . '/config/config.php';
+
+// Iniciamos la sesión
 session_start();
 
-require_once __DIR__ . '/config/config.php';
+// Cargamos las funciones y la biblioteca de vistas
 require_once __DIR__ . '/lib/funciones.php';
 require_once __DIR__ . '/lib/vista.php';
 
+// Cargamos los modelos
 require_once __DIR__ . '/models/modelo.php';
 require_once __DIR__ . '/models/usuario.php';
 require_once __DIR__ . '/models/menu.php';
 require_once __DIR__ . '/models/pedido.php';
 
+// Cargamos los controladores
 require_once __DIR__ . '/controllers/usuariocontroller.php';
 require_once __DIR__ . '/controllers/pedidocontroller.php';
 require_once __DIR__ . '/controllers/menucontroller.php';
 require_once __DIR__ . '/controllers/clientecontroller.php';
 
-// Valores por defecto para las plantillas
-Vista::compartir(['usuario' => null, 'esAdmin' => false, 'pagina' => 'inicio', 'errorLogin' => null, 'mensaje' => null]);
+// Valores por defecto para las vistas
+Vista::compartir([
+    'usuario' => null,
+    'esAdmin' => false,
+    'pagina' => 'inicio',
+    'errorLogin' => null,
+    'mensaje' => null
+]);
 
 try {
-    $paginas = ['inicio', 'perfil', 'pedido', 'menu', 'clientes', 'factura', 'error'];
+
+    // Páginas permitidas en la aplicación
+    $paginas = [
+        'inicio',
+        'perfil',
+        'pedido',
+        'menu',
+        'clientes',
+        'factura',
+        'error'
+    ];
+
+    // Obtenemos la página solicitada
     $pagina = $_GET['pagina'] ?? 'inicio';
-    if (!is_string($pagina) || !in_array($pagina, $paginas, true)) {
+
+    // Comprobamos que la página existe
+    if (!is_string($pagina) ||
+        !in_array($pagina, $paginas, true)) {
+
         $pagina = 'error';
     }
 
+    // Creamos los objetos de los modelos
     $usuarios = new Usuario();
+
     $menu = new Menu();
+
     $pedido = new Pedido($menu);
+
+    // Creamos el controlador de usuarios
     $usuarioCtl = new UsuarioController($usuarios);
 
-    // Acciones globales (el formulario de conexión está en todas las páginas)
+    // Controlamos las acciones de conexión y desconexión
     $errorLogin = null;
+
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
         $accion = postTexto('accion');
+
+        // Inicio de sesión
         if ($accion === 'login') {
+
             $errorLogin = $usuarioCtl->login();
+
             if ($errorLogin === null) {
-                redirigir('index.php' . ($pagina === 'error' ? '' : '?pagina=' . $pagina));
+
+                redirigir(
+                    'index.php' .
+                    ($pagina === 'error'
+                        ? ''
+                        : '?pagina=' . $pagina)
+                );
             }
+
+        // Cierre de sesión
         } elseif ($accion === 'logout') {
+
             $usuarioCtl->logout();
+
             redirigir('index.php');
         }
     }
 
+    // Obtenemos el usuario conectado
     $usuario = $usuarioCtl->usuarioActual();
+
+    // Comprobamos si es administrador
     $esAdmin = $usuarios->esAdministrador($usuario);
 
-    // Mensaje de un solo uso (tras guardar algo)
+    // Recuperamos los mensajes de la sesión
     $mensaje = $_SESSION['mensaje'] ?? null;
+
     unset($_SESSION['mensaje']);
 
+    // Compartimos los datos con las vistas
     Vista::compartir([
-        'usuario'    => $usuario,
-        'esAdmin'    => $esAdmin,
-        'pagina'     => $pagina,
+        'usuario' => $usuario,
+        'esAdmin' => $esAdmin,
+        'pagina' => $pagina,
         'errorLogin' => $errorLogin,
-        'mensaje'    => $mensaje,
+        'mensaje' => $mensaje,
     ]);
 
-    // Control de acceso: solo Perfil e Inicio son públicos
+    // CONTROL DE ACCESO
+
     $denegado = null;
-    if (in_array($pagina, ['pedido', 'clientes', 'factura'], true) && $usuario === null) {
-        $denegado = 'Debes conectarte para acceder a esta opción.';
+
+    // Estas páginas necesitan un usuario conectado
+    if (in_array(
+        $pagina,
+        ['pedido', 'clientes', 'factura'],
+        true
+    ) && $usuario === null) {
+
+        $denegado =
+            'Debes conectarte para acceder a esta opción.';
+
+    // Solo el administrador puede gestionar la carta
     } elseif ($pagina === 'menu' && !$esAdmin) {
-        $denegado = 'La gestión de carta solo está disponible para el administrador.';
+
+        $denegado =
+            'La gestión de carta solo está disponible para el administrador.';
     }
+
+    // Mostramos un error si no tiene permiso
     if ($denegado !== null) {
+
         http_response_code(403);
-        Vista::render('error', ['titulo' => 'Acceso denegado', 'mensaje' => $denegado]);
+
+        Vista::render('error', [
+            'titulo' => 'Acceso denegado',
+            'mensaje' => $denegado
+        ]);
+
         exit;
     }
 
+    // SELECCIÓN DE LA PÁGINA MEDIANTE SWITCH
+
     switch ($pagina) {
+
         case 'inicio':
-            Vista::render('inicio', ['titulo' => 'Inicio']);
+
+            Vista::render('inicio', [
+                'titulo' => 'Inicio'
+            ]);
+
             break;
+
         case 'perfil':
+
             $usuarioCtl->perfil();
+
             break;
+
         case 'pedido':
-            (new PedidoController($pedido, $menu, $usuarios))->mostrar($usuario);
+
+            (new PedidoController(
+                $pedido,
+                $menu,
+                $usuarios
+            ))->mostrar($usuario);
+
             break;
+
         case 'factura':
-            (new PedidoController($pedido, $menu, $usuarios))->factura();
+
+            (new PedidoController(
+                $pedido,
+                $menu,
+                $usuarios
+            ))->factura();
+
             break;
+
         case 'menu':
+
             (new MenuController($menu))->gestionar();
+
             break;
+
         case 'clientes':
-            (new ClienteController($pedido, $usuarios))->mejores();
+
+            (new ClienteController(
+                $pedido,
+                $usuarios
+            ))->mejores();
+
             break;
+
         default:
-            Vista::render('error', ['titulo' => 'Error', 'mensaje' => 'La página solicitada no existe.']);
+
+            http_response_code(404);
+
+            Vista::render('error', [
+                'titulo' => 'Error',
+                'mensaje' => 'La página solicitada no existe.'
+            ]);
     }
+
 } catch (Throwable $ex) {
-    // Último recurso: cualquier error no controlado se muestra en la página de error
+
+    // Registramos los errores internos del servidor
     error_log($ex->getMessage());
+
     http_response_code(500);
-    Vista::render('error', ['titulo' => 'Error', 'mensaje' => 'Error interno: ' . $ex->getMessage()]);
+
+    Vista::render('error', [
+        'titulo' => 'Error',
+        'mensaje' => 'Se ha producido un error interno. Revisa el registro del servidor.'
+    ]);
 }

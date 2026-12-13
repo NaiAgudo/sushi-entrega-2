@@ -1,46 +1,82 @@
 <?php
 declare(strict_types=1);
 
-/**
- * Clase madre de todos los modelos. Cada modelo trabaja con un fichero de datos
- * y debe saber cargarlo y guardarlo (métodos abstractos que redefinen las hijas).
- */
+// Clase madre abstracta de todos los modelos
 abstract class Modelo
 {
+    // Atributo protegido: accesible desde las clases hijas
     protected string $archivo;
 
+    // Constructor
     public function __construct(string $archivo)
     {
         $this->archivo = $archivo;
     }
 
-    /** Lee todos los datos del fichero del modelo. */
+    // Métodos abstractos que deben implementar las clases hijas
     abstract public function cargar(): array;
 
-    /** Guarda datos en el fichero del modelo. */
     abstract public function guardar(array $datos): void;
 
+    // Método getter
     public function getArchivo(): string
     {
         return $this->archivo;
     }
 
-    /** Lee el contenido completo del fichero o lanza una excepción. */
+    // Lee el contenido de un fichero
     protected function leerTexto(): string
     {
-        $texto = @file_get_contents($this->archivo);
-        if ($texto === false) {
-            throw new RuntimeException('No se puede leer el fichero ' . basename($this->archivo) . '.');
+        $gestor = @fopen($this->archivo, 'rb');
+
+        if ($gestor === false) {
+            throw new RuntimeException(
+                'No se puede leer el fichero '
+                . basename($this->archivo) . '.'
+            );
         }
-        return $texto;
+
+        try {
+            // Bloqueo del fichero para lectura
+            if (!flock($gestor, LOCK_SH)) {
+                throw new RuntimeException(
+                    'No se puede bloquear el fichero para leerlo.'
+                );
+            }
+
+            $texto = stream_get_contents($gestor);
+
+            if ($texto === false) {
+                throw new RuntimeException(
+                    'No se puede leer el contenido del fichero.'
+                );
+            }
+
+            return $texto;
+
+        } finally {
+            // Cierra el fichero y libera el bloqueo
+            fclose($gestor);
+        }
     }
 
-    /** Sustituye el contenido del fichero (con bloqueo) o lanza una excepción. */
+    // Escribe contenido en un fichero
     protected function escribirTexto(string $contenido): void
     {
-        if (@file_put_contents($this->archivo, $contenido, LOCK_EX) === false) {
-            throw new RuntimeException('No se puede escribir en el fichero ' . basename($this->archivo)
-                . '. Revisa los permisos.');
+        $escritos = @file_put_contents(
+            $this->archivo,
+            $contenido,
+            LOCK_EX
+        );
+
+        if ($escritos === false ||
+            $escritos !== strlen($contenido)) {
+
+            throw new RuntimeException(
+                'No se puede escribir en el fichero '
+                . basename($this->archivo)
+                . '. Revisa los permisos.'
+            );
         }
     }
 }

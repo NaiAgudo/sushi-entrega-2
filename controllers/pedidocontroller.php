@@ -1,7 +1,6 @@
 <?php
 declare(strict_types=1);
 
-/** Controlador de pedidos: formulario, comprobación de ofertas, finalización y factura. */
 class PedidoController
 {
     public function __construct(
@@ -11,95 +10,169 @@ class PedidoController
     ) {
     }
 
-    /** Página «Generar pedido». */
+    // Controla la página Generar pedido
     public function mostrar(array $usuario): void
     {
         $errores = [];
-        // Se recupera el pedido guardado en la sesión (si lo hay)
+
+        // Recuperamos el pedido guardado en la sesión
         $cantidades = $_SESSION['pedido']['cantidades'] ?? [];
+
         $resumen = $_SESSION['pedido']['resumen'] ?? null;
 
         try {
             if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+
                 $accion = postTexto('accion');
+
+                // Comprobar ofertas
                 if ($accion === 'comprobar') {
-                    $entrada = is_array($_POST['cant'] ?? null) ? $_POST['cant'] : [];
-                    $cantidades = $entrada; // para no perder lo escrito si hay errores
-                    $resumen = null;
-                    $errores = $this->pedido->validarCantidades($entrada);
+
+                    $entrada = is_array($_POST['cant'] ?? null)
+                        ? $_POST['cant']
+                        : [];
+
+                    // Conserva las cantidades introducidas
+                    $cantidades = array_map(
+                        fn(mixed $valor): string =>
+                            is_string($valor) ? $valor : '',
+                        $entrada
+                    );
+
+                    // Valida las cantidades
+                    $errores = $this->pedido->validarCantidades(
+                        $entrada
+                    );
+
+                    // No se permiten pedidos vacíos
                     if (!$errores && $this->pedido->estaVacio()) {
+
                         $errores[] = 'El pedido está vacío: selecciona al menos un producto.';
                     }
+
+                    // Guarda el último pedido válido en sesión
                     if (!$errores) {
+
                         $_SESSION['pedido'] = [
                             'cantidades' => $this->pedido->getCantidades(),
-                            'resumen'    => $this->pedido->resumen(),
+                            'resumen' => $this->pedido->resumen(),
                         ];
-                        $_SESSION['mensaje'] = 'Ofertas comprobadas. Revisa el resumen y finaliza el pedido.';
+
+                        $_SESSION['mensaje'] =
+                            'Ofertas comprobadas. Revisa el resumen y finaliza el pedido.';
+
                         redirigir('index.php?pagina=pedido');
                     }
+
+                    // Conservamos el pedido anterior si hay errores
+                    if ($resumen !== null) {
+
+                        $errores[] =
+                            'Se conserva el último pedido comprobado correctamente.';
+                    }
+
                 } elseif ($accion === 'finalizar') {
+
                     $this->finalizar($usuario);
                 }
             }
+
         } catch (Throwable $ex) {
             $errores[] = $ex->getMessage();
         }
 
+        // Obtenemos todos los productos por categorías
         $productos = [];
+
         try {
             foreach (array_keys(TIPOS_MENU) as $tipo) {
-                $productos[$tipo] = $this->menu->obtenerPorTipo($tipo);
+
+                $productos[$tipo] =
+                    $this->menu->obtenerPorTipo($tipo);
             }
+
         } catch (Throwable $ex) {
             $errores[] = $ex->getMessage();
         }
 
+        // Enviamos los datos a la vista
         Vista::render('pedido', [
-            'titulo'        => 'Generar pedido',
-            'productos'     => $productos,
-            'cantidades'    => $cantidades,
-            'resumen'       => $resumen,
-            'errores'       => $errores,
+            'titulo' => 'Generar pedido',
+            'productos' => $productos,
+            'cantidades' => $cantidades,
+            'resumen' => $resumen,
+            'errores' => $errores,
             'puedeFinalizar' => isset($_SESSION['pedido']),
         ]);
     }
 
-    /** Finaliza el pedido con los últimos datos comprobados (sin volver a comprobar ofertas). */
+    // Finaliza el último pedido comprobado
     private function finalizar(array $usuario): void
     {
         $guardado = $_SESSION['pedido'] ?? null;
+
         if ($guardado === null) {
-            throw new RuntimeException('Antes de finalizar debes comprobar las ofertas.');
+
+            throw new RuntimeException(
+                'Antes de finalizar debes comprobar las ofertas.'
+            );
         }
-        // Se vuelve a comprobar en el fichero que el cliente tiene información de contacto
-        if (!$this->usuarios->tieneContacto($usuario['username'])) {
-            throw new RuntimeException('No se puede finalizar el pedido: completa tu información de contacto en Perfil.');
+
+        // Comprobar los datos de contacto
+        if (!$this->usuarios->tieneContacto(
+            $usuario['username']
+        )) {
+
+            throw new RuntimeException(
+                'No se puede finalizar el pedido: completa tu información de contacto en Perfil.'
+            );
         }
+
         $fecha = date('Y-m-d H:i:s');
+
+        // Guarda el pedido en pedidos.csv
         $this->pedido->guardar([
             'usuario' => $usuario['username'],
-            'fecha'   => $fecha,
-            'total'   => $guardado['resumen']['total'],
+            'fecha' => $fecha,
+            'total' => $guardado['resumen']['total'],
         ]);
+
+        // Guarda la información de la factura
         $_SESSION['factura'] = [
             'usuario' => $usuario['username'],
-            'nombre'  => $usuario['nombre'] ?? $usuario['username'],
-            'fecha'   => $fecha,
+
+            'nombre' => $usuario['nombre']
+                ?? $usuario['username'],
+
+            'fecha' => $fecha,
+
             'resumen' => $guardado['resumen'],
         ];
-        unset($_SESSION['pedido']); // ya no se puede recuperar el pedido
+
+        // Elimina el pedido ya finalizado
+        unset($_SESSION['pedido']);
+
         redirigir('index.php?pagina=factura');
     }
 
-    /** Muestra la factura del último pedido finalizado. */
+    // Muestra la factura
     public function factura(): void
     {
         $factura = $_SESSION['factura'] ?? null;
+
         if ($factura === null) {
-            Vista::render('error', ['titulo' => 'Error', 'mensaje' => 'No hay ninguna factura que mostrar.']);
+
+            Vista::render('error', [
+                'titulo' => 'Error',
+                'mensaje' => 'No hay ninguna factura que mostrar.'
+            ]);
+
             return;
         }
-        Vista::render('factura', ['titulo' => 'Factura', 'factura' => $factura]);
+
+        Vista::render('factura', [
+            'titulo' => 'Factura',
+            'factura' => $factura
+        ]);
     }
 }

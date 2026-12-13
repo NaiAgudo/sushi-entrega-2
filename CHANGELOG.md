@@ -1,11 +1,44 @@
 # Registro de cambios
 
+## Entrega final - correcciones
+
+- Separación de los pedidos y facturas de cada usuario
+  al cambiar de sesión.
+- Visualización del rol en Perfil sin permitir modificarlo.
+- Validación de imágenes y alérgenos de los platos.
+- Conservación del último pedido válido y finalización
+  sin recalcular ofertas.
+- Corrección de la presentación de errores.
+- Compatibilidad con instalaciones PHP sin mbstring.
+- Comprobación de bloqueos y escrituras de archivos.
+- Uso de try y finally para cerrar los ficheros CSV.
+- Preparación de la carta antes de escribirla en el fichero.
+- Mejora de los botones Añadir y Eliminar.
+- Activación del modo estricto de sesiones.
+- Respuesta HTTP 404 para rutas desconocidas.
+
 ## Entrega 2
-- Implementadas las clases de modelo (Usuario, Menu, Pedido) sobre la clase madre abstracta Modelo.
-- Autenticación con usuarios.json, sesiones, perfil con validaciones y avatares (incluida subida).
-- Generar pedido: validación de cantidades, ofertas (bandeja de nigiri/maki), finalización, factura en formato ticket y pedidos.csv.
-- Gestión de carta (solo administrador) sobre menu.csv y Mejores clientes.
-- Corregidos los `require` (nombres de fichero en minúsculas) y reorganizadas las vistas con cabecera y pie comunes.
+
+- Implementación de las clases Usuario, Menu y Pedido.
+- Creación de la clase madre abstracta Modelo.
+- Uso de herencia y redefinición de métodos.
+- Autenticación mediante usuarios.json.
+- Gestión de sesiones.
+- Creación y modificación del perfil de usuario.
+- Validación de datos y subida de avatares.
+- Generación de pedidos.
+- Validación de cantidades de productos.
+- Aplicación de ofertas en bandejas de nigiri y maki.
+- Finalización del pedido.
+- Generación de factura en formato ticket.
+- Almacenamiento del histórico en pedidos.csv.
+- Gestión de carta exclusiva del administrador.
+- Clasificación de mejores clientes.
+- Corrección de las rutas de los archivos.
 
 ## Entrega 1
-- Estructura MVC inicial, vistas estáticas y hoja de estilos base.
+
+- Creación de la estructura inicial MVC.
+- Creación de las vistas estáticas.
+- Creación de la cabecera y el pie de página comunes.
+- Diseño inicial mediante una hoja de estilos CSS.
