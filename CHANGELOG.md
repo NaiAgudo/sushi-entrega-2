@@ -1,5 +1,15 @@
 # Registro de cambios
 
+## Revisión final
+
+- Gestión de carta: el botón «Guardar» pasa a ser el primer botón del
+  formulario, de modo que al pulsar Intro en un campo ya no se elimina
+  accidentalmente el primer plato de la tabla.
+- Perfil: eliminados los atributos HTML «required» para que todas las
+  validaciones se realicen únicamente en el servidor, como pide el enunciado.
+- Control de versiones: añadido .gitattributes para unificar los finales de
+  línea y creados los tags de cada entrega.
+
 ## Entrega final - correcciones
 
 - Separación de los pedidos y facturas de cada usuario

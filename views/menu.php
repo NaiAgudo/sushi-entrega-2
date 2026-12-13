@@ -4,6 +4,28 @@
 
 <form method="post" action="index.php?pagina=menu">
 
+    <div class="acciones">
+
+        <button type="submit"
+                name="accion"
+                value="guardar"
+                class="principal">
+
+            Guardar
+
+        </button>
+
+        <button type="submit"
+                name="accion"
+                value="anadir"
+                formnovalidate>
+
+            Añadir plato
+
+        </button>
+
+    </div>
+
     <table class="editable">
 
         <thead>
@@ -109,19 +131,19 @@
 
         <button type="submit"
                 name="accion"
-                value="anadir"
-                formnovalidate>
+                value="guardar"
+                class="principal">
 
-            Añadir plato
+            Guardar
 
         </button>
 
         <button type="submit"
                 name="accion"
-                value="guardar"
-                class="principal">
+                value="anadir"
+                formnovalidate>
 
-            Guardar
+            Añadir plato
 
         </button>
 

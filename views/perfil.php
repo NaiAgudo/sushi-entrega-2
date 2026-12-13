@@ -28,6 +28,7 @@
 
     <?php endif; ?>
 
+    <?php /* Sin atributos "required": todas las validaciones se hacen en el SERVIDOR (enunciado). */ ?>
     <form method="post"
           action="index.php?pagina=perfil<?= $esNuevo && $usuario !== null ? '&amp;nuevo=1' : '' ?>"
           enctype="multipart/form-data"
@@ -39,27 +40,25 @@
                id="username"
                name="username"
                value="<?= e($datos['username']) ?>"
-               <?= $esNuevo ? 'required' : 'readonly' ?>>
+               <?= $esNuevo ? '' : 'readonly' ?>>
 
         <label for="password">Contraseña</label>
 
         <input type="text"
                id="password"
                name="password"
-               value="<?= e($datos['password']) ?>"
-               required>
+               value="<?= e($datos['password']) ?>">
 
         <label for="nombre">Nombre completo</label>
 
         <input type="text"
                id="nombre"
                name="nombre"
-               value="<?= e($datos['nombre']) ?>"
-               required>
+               value="<?= e($datos['nombre']) ?>">
 
         <label for="pais">País</label>
 
-        <select id="pais" name="pais" required>
+        <select id="pais" name="pais">
 
             <option value="">Seleccionar país</option>
 
@@ -82,8 +81,7 @@
                id="telefono"
                name="telefono"
                value="<?= e($datos['telefono']) ?>"
-               placeholder="9 cifras, empieza por 6, 7 o 9"
-               required>
+               placeholder="9 cifras, empieza por 6, 7 o 9">
 
         <label for="correo">Correo electrónico</label>
 
@@ -91,8 +89,7 @@
                id="correo"
                name="correo"
                value="<?= e($datos['correo']) ?>"
-               placeholder="usuario@dominio.com"
-               required>
+               placeholder="usuario@dominio.com">
 
         <label for="rol">Rol del usuario</label>
 
