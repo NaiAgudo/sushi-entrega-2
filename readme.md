@@ -1,4 +1,5 @@
-# Sushi Sakura
+
+# NAIKŌ SUSHI
 
 ## Aplicación web de ventas de un restaurante de sushi por encargo
 
@@ -8,7 +9,7 @@ Unidades de trabajo 2, 3, 4 y 5.
 
 ## Descripción
 
-Sushi Sakura es una aplicación web que permite consultar
+NAIKŌ SUSHI es una aplicación web que permite consultar
 la carta de un restaurante de sushi, gestionar usuarios,
 realizar pedidos y aplicar ofertas automáticamente.
 
@@ -20,18 +21,21 @@ El estado de la aplicación se mantiene mediante sesiones.
 
 ## Funcionalidades
 
-- Página de inicio.
+- Página de inicio personalizada.
 - Inicio y cierre de sesión.
 - Creación y modificación de usuarios.
 - Validación de datos del perfil.
-- Selección y subida de avatares.
+- Selección y subida de avatares personalizados.
 - Visualización de productos y alérgenos.
 - Generación de pedidos.
+- Selección de cantidades de una en una.
+- Validación de las cantidades de sushi.
 - Comprobación de ofertas.
 - Finalización del pedido.
 - Generación de facturas.
 - Almacenamiento del histórico de pedidos.
-- Gestión de carta mediante un usuario administrador.
+- Gestión de carta exclusiva del administrador.
+- Adición, modificación y eliminación de productos.
 - Clasificación de mejores clientes.
 
 ## Requisitos
@@ -60,14 +64,58 @@ El estado de la aplicación se mantiene mediante sesiones.
 
 ## Usuarios de prueba
 
-| Usuario | Contraseña | Rol |
-|---------|------------|-----|
-| nai     | 1234       | cliente |
-| admin   | 1234       | administrador |
+| Usuario  | Contraseña | Rol           |
+|----------|------------|---------------|
+| admin    | 1234       | administrador |
+| nai      | 1234       | cliente       |
+| usuario1 | 1234       | cliente       |
+| usuario2 | 1234       | cliente       |
+
+Cada usuario dispone de un avatar personalizado.
+
+Los datos de contacto son ficticios.
 
 Las contraseñas se almacenan en texto plano únicamente
-con fines didácticos. Este sistema no sería adecuado
-para una aplicación real en producción.
+con fines didácticos, tal y como requiere la práctica.
+Este sistema no es adecuado para una aplicación real
+en producción.
+
+## Control de acceso
+
+Sin iniciar sesión solo se puede acceder a Inicio
+y Perfil.
+
+Los usuarios conectados pueden generar pedidos,
+modificar su perfil y consultar los mejores clientes.
+
+La gestión de carta está disponible únicamente para
+el administrador.
+
+## Gestión de carta
+
+El administrador puede modificar directamente los datos
+de los productos en una tabla editable.
+
+Cada fila dispone de un botón Eliminar.
+
+Debajo de la tabla se encuentra el botón Añadir producto,
+que permite incorporar una nueva fila.
+
+Los cambios se almacenan definitivamente en menu.csv
+al pulsar Guardar cambios.
+
+## Pedidos y ofertas
+
+Las cantidades pueden seleccionarse de una en una.
+
+Los nigiris, makis y temakis deben pedirse en parejas,
+con un máximo de 24 piezas por sabor.
+
+El sashimi puede pedirse individualmente, con un máximo
+de 24 piezas por sabor.
+
+Las bandejas de nigiri y maki tienen un descuento
+del 25 % cuando se cumplen las condiciones de la oferta.
 
 ## Estructura del proyecto
 
@@ -116,7 +164,7 @@ para una aplicación real en producción.
 - Autenticación de usuarios.
 - Control de acceso.
 - Mantenimiento del estado.
-- Control de versiones.
+- Control de versiones mediante Git y GitHub.
 
 ### UT5 - Diseño de backend
 
@@ -149,6 +197,7 @@ El servidor debe tener permisos de escritura sobre:
   los acentos para evitar problemas de codificación.
 - Corrección del nombre de sashimi de atún que figuraba
   como salmón con la imagen de atún.
+- Incorporación de cuatro nuevos avatares personalizados.
 
 ## Control de versiones
 

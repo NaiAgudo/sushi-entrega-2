@@ -1,14 +1,24 @@
+
 # Registro de cambios
 
-## Revisión final
+## Versión 1.1 - Personalización de NAIKŌ SUSHI
 
-- Gestión de carta: el botón «Guardar» pasa a ser el primer botón del
-  formulario, de modo que al pulsar Intro en un campo ya no se elimina
-  accidentalmente el primer plato de la tabla.
-- Perfil: eliminados los atributos HTML «required» para que todas las
-  validaciones se realicen únicamente en el servidor, como pide el enunciado.
-- Control de versiones: añadido .gitattributes para unificar los finales de
-  línea y creados los tags de cada entrega.
+- Cambio de nombre del restaurante a NAIKŌ SUSHI.
+- Personalización de la cabecera sin eslogan.
+- Personalización de la página de inicio.
+- Creación de dos nuevos usuarios de prueba.
+- Incorporación de cuatro avatares personalizados.
+- Mejora del diseño de las fotografías de perfil.
+- Control de acceso a las páginas mediante sesiones.
+- Gestión de carta exclusiva del administrador.
+- Mejora visual de la tabla editable de productos.
+- Botón para eliminar productos en cada fila.
+- Botón para añadir productos debajo de la tabla.
+- Posibilidad de modificar y guardar los productos.
+- Incremento de las cantidades de una en una.
+- Mantenimiento de la validación de parejas de sushi.
+- Mejoras de diseño y adaptación mediante CSS.
+- Actualización de la documentación del proyecto.
 
 ## Entrega final - correcciones
 

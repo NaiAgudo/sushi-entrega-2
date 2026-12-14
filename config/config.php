@@ -13,8 +13,8 @@ if (function_exists('mb_internal_encoding')) {
     mb_internal_encoding('UTF-8');
 }
 
-// Datos generales
-define('NOMBRE_RESTAURANTE', 'Sushi Sakura');
+// Datos generales del restaurante
+define('NOMBRE_RESTAURANTE', 'NAIKŌ SUSHI');
 define('BASE_DIR', dirname(__DIR__));
 
 // Ficheros de datos
@@ -29,17 +29,22 @@ define('AVATARES_URL', 'avatares/');
 define('IMG_URL', 'img/');
 define('AVATAR_DEFECTO', 'avatar.svg');
 
+// Límites
 define('MAX_PIEZAS', 24);
 define('MAX_UNIDADES', 99);
 define('MAX_AVATAR_BYTES', 2097152);
 
-// Avatares incluidos en el sistema
+// Avatares disponibles
 const AVATARES_BASE = [
     'avatar.svg',
     'avatar1.svg',
     'avatar2.svg',
     'avatar3.svg',
-    'avatar4.svg'
+    'avatar4.svg',
+    'logo_admin.jpg',
+    'logo_nai.jpg',
+    'logo_usuario1.jpg',
+    'logo_usuario2.jpg'
 ];
 
 // Tipos de platos

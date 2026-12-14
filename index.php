@@ -7,7 +7,7 @@ require_once __DIR__ . '/config/config.php';
 // Iniciamos la sesión
 session_start();
 
-// Cargamos las funciones y la biblioteca de vistas
+// Cargamos las funciones y las vistas
 require_once __DIR__ . '/lib/funciones.php';
 require_once __DIR__ . '/lib/vista.php';
 
@@ -23,7 +23,7 @@ require_once __DIR__ . '/controllers/pedidocontroller.php';
 require_once __DIR__ . '/controllers/menucontroller.php';
 require_once __DIR__ . '/controllers/clientecontroller.php';
 
-// Valores por defecto para las vistas
+// Valores iniciales para las vistas
 Vista::compartir([
     'usuario' => null,
     'esAdmin' => false,
@@ -57,22 +57,21 @@ try {
 
     // Creamos los objetos de los modelos
     $usuarios = new Usuario();
-
     $menu = new Menu();
-
     $pedido = new Pedido($menu);
 
     // Creamos el controlador de usuarios
     $usuarioCtl = new UsuarioController($usuarios);
 
-    // Controlamos las acciones de conexión y desconexión
     $errorLogin = null;
 
+    // Control de conexión y desconexión
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         $accion = postTexto('accion');
 
-        // Inicio de sesión
+        // INICIO DE SESIÓN
+
         if ($accion === 'login') {
 
             $errorLogin = $usuarioCtl->login();
@@ -87,7 +86,8 @@ try {
                 );
             }
 
-        // Cierre de sesión
+        // CIERRE DE SESIÓN
+
         } elseif ($accion === 'logout') {
 
             $usuarioCtl->logout();
@@ -102,7 +102,7 @@ try {
     // Comprobamos si es administrador
     $esAdmin = $usuarios->esAdministrador($usuario);
 
-    // Recuperamos los mensajes de la sesión
+    // Recuperamos los mensajes
     $mensaje = $_SESSION['mensaje'] ?? null;
 
     unset($_SESSION['mensaje']);
@@ -113,28 +113,30 @@ try {
         'esAdmin' => $esAdmin,
         'pagina' => $pagina,
         'errorLogin' => $errorLogin,
-        'mensaje' => $mensaje,
+        'mensaje' => $mensaje
     ]);
 
+    // =====================================
     // CONTROL DE ACCESO
+    // =====================================
 
     $denegado = null;
 
-    // Estas páginas necesitan un usuario conectado
+    // Páginas que requieren iniciar sesión
     if (in_array(
         $pagina,
-        ['pedido', 'clientes', 'factura'],
+        ['pedido', 'menu', 'clientes', 'factura'],
         true
     ) && $usuario === null) {
 
         $denegado =
-            'Debes conectarte para acceder a esta opción.';
+            'Debes iniciar sesión para acceder a esta opción.';
 
-    // Solo el administrador puede gestionar la carta
+    // Gestión de carta exclusiva del administrador
     } elseif ($pagina === 'menu' && !$esAdmin) {
 
         $denegado =
-            'La gestión de carta solo está disponible para el administrador.';
+            'Solo el administrador puede gestionar la carta.';
     }
 
     // Mostramos un error si no tiene permiso
@@ -150,10 +152,13 @@ try {
         exit;
     }
 
+    // =====================================
     // SELECCIÓN DE LA PÁGINA MEDIANTE SWITCH
+    // =====================================
 
     switch ($pagina) {
 
+        // INICIO
         case 'inicio':
 
             Vista::render('inicio', [
@@ -162,12 +167,14 @@ try {
 
             break;
 
+        // PERFIL
         case 'perfil':
 
             $usuarioCtl->perfil();
 
             break;
 
+        // GENERAR PEDIDO
         case 'pedido':
 
             (new PedidoController(
@@ -178,6 +185,7 @@ try {
 
             break;
 
+        // FACTURA
         case 'factura':
 
             (new PedidoController(
@@ -188,12 +196,16 @@ try {
 
             break;
 
+        // GESTIÓN DE CARTA
         case 'menu':
 
-            (new MenuController($menu))->gestionar();
+            (new MenuController(
+                $menu
+            ))->gestionar();
 
             break;
 
+        // MEJORES CLIENTES
         case 'clientes':
 
             (new ClienteController(
@@ -203,6 +215,7 @@ try {
 
             break;
 
+        // PÁGINA NO ENCONTRADA
         default:
 
             http_response_code(404);
@@ -215,7 +228,7 @@ try {
 
 } catch (Throwable $ex) {
 
-    // Registramos los errores internos del servidor
+    // Registramos los errores internos
     error_log($ex->getMessage());
 
     http_response_code(500);

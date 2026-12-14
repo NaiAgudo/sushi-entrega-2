@@ -2,6 +2,11 @@
 
 <h2>Generar pedido</h2>
 
+<p>
+    Selecciona tus productos favoritos de
+    <?= e(NOMBRE_RESTAURANTE) ?>.
+</p>
+
 <form method="post" action="index.php?pagina=pedido">
 
     <?php foreach (TIPOS_MENU as $tipo => $tituloSeccion):
@@ -10,7 +15,8 @@
 
         $porPieza = $esSushi || $tipo === 'Sashimi';
 
-        $paso = $esSushi ? 2 : 1;
+        // Todas las cantidades aumentan de una en una
+        $paso = 1;
 
         $maximo = $porPieza ? MAX_PIEZAS : MAX_UNIDADES;
 
@@ -23,8 +29,9 @@
             <?php if ($esSushi): ?>
 
                 <p class="nota">
-                    Solo en parejas, hasta
-                    <?= MAX_PIEZAS ?> piezas por sabor.
+                    Selecciona las piezas de una en una.
+                    La cantidad final debe ser par,
+                    hasta <?= MAX_PIEZAS ?> piezas por sabor.
                 </p>
 
             <?php elseif ($tipo === 'Sashimi'): ?>
@@ -49,11 +56,17 @@
 
                     <article class="producto">
 
+                        <!-- Imagen del producto -->
+
                         <img class="foto"
                              src="<?= e(IMG_URL . $producto['imagen']) ?>"
                              alt="<?= e($producto['nombre']) ?>">
 
+                        <!-- Nombre -->
+
                         <h4><?= e($producto['nombre']) ?></h4>
+
+                        <!-- Precio -->
 
                         <p class="precio">
 
@@ -64,6 +77,8 @@
                             <?= $porPieza ? ' / pieza' : '' ?>
 
                         </p>
+
+                        <!-- Alérgenos -->
 
                         <div class="alergenos">
 
@@ -76,6 +91,8 @@
                             <?php endforeach; ?>
 
                         </div>
+
+                        <!-- Selector de cantidad -->
 
                         <label>
 
@@ -100,13 +117,15 @@
 
     <?php endforeach; ?>
 
-    <!-- Resumen del pedido -->
+    <!-- RESUMEN DEL PEDIDO -->
 
     <?php if ($resumen !== null): ?>
 
         <section class="resumen">
 
-            <h3>Resumen del pedido (última comprobación)</h3>
+            <h3>
+                Resumen del pedido (última comprobación)
+            </h3>
 
             <table>
 
@@ -114,7 +133,7 @@
 
                     <tr>
                         <th>Producto</th>
-                        <th>Cant.</th>
+                        <th>Cantidad</th>
                         <th>Precio</th>
                         <th>Importe</th>
                     </tr>
@@ -151,12 +170,16 @@
 
                 <tfoot>
 
+                    <!-- Subtotal -->
+
                     <tr>
 
                         <td colspan="3">Subtotal</td>
 
                         <td class="num ticket">
+
                             <?= e(formatoTicket($resumen['subtotal'])) ?>
+
                         </td>
 
                     </tr>
@@ -170,6 +193,7 @@
                             <td colspan="3">
 
                                 Oferta:
+
                                 <?= e($oferta['concepto']) ?>
 
                                 ×<?= (int)$oferta['cantidad'] ?>
@@ -188,17 +212,24 @@
 
                     <?php endforeach; ?>
 
+                    <!-- Si no hay ofertas -->
+
                     <?php if (!$resumen['ofertas']): ?>
 
                         <tr>
 
                             <td colspan="4" class="nota">
-                                No hay ofertas aplicables en este pedido.
+
+                                No hay ofertas aplicables
+                                en este pedido.
+
                             </td>
 
                         </tr>
 
                     <?php endif; ?>
+
+                    <!-- Total -->
 
                     <tr class="total">
 
@@ -219,6 +250,8 @@
         </section>
 
     <?php endif; ?>
+
+    <!-- BOTONES DEL PEDIDO -->
 
     <div class="acciones">
 
@@ -249,8 +282,10 @@
     <?php if ($puedeFinalizar): ?>
 
         <p class="nota">
-            «Finalizar pedido» confirma el pedido tal y como
+
+            Finalizar pedido confirma el pedido tal y como
             quedó en la última comprobación de ofertas.
+
         </p>
 
     <?php endif; ?>

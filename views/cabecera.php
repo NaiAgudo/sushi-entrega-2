@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 
@@ -5,9 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <title>
-        <?= e(($titulo ?? 'Inicio') . ' · ' . NOMBRE_RESTAURANTE) ?>
-    </title>
+    <title><?= e(NOMBRE_RESTAURANTE) ?></title>
 
     <link rel="stylesheet" href="css/estilo.css">
 </head>
@@ -16,13 +15,19 @@
 
 <header class="banner">
 
+    <!-- Nombre del restaurante -->
+
     <a class="logo" href="index.php">
-        🍣 <?= e(NOMBRE_RESTAURANTE) ?>
+        <span class="marca">
+            <?= e(NOMBRE_RESTAURANTE) ?>
+        </span>
     </a>
 
     <div class="conexion">
 
         <?php if ($usuario !== null): ?>
+
+            <!-- Usuario conectado -->
 
             <form method="post" action="index.php"
                   class="usuario-conectado">
@@ -38,12 +43,16 @@
                 <button type="submit"
                         name="accion"
                         value="logout">
+
                     Desconectar
+
                 </button>
 
             </form>
 
         <?php else: ?>
+
+            <!-- Formulario de conexión -->
 
             <form method="post"
                   action="index.php<?= $pagina !== 'error' ? '?pagina=' . e($pagina) : '' ?>"
@@ -64,7 +73,9 @@
                 <button type="submit"
                         name="accion"
                         value="login">
+
                     Conectar
+
                 </button>
 
             </form>
@@ -83,16 +94,18 @@
 
 </header>
 
+<!-- Menú de navegación -->
+
 <nav>
 
     <?php
 
-    // Página, texto y disponibilidad de la opción
+    // Opciones disponibles según el usuario conectado
     $opciones = [
         ['inicio', 'Inicio', true],
         ['perfil', 'Perfil', true],
         ['pedido', 'Generar pedido', $usuario !== null],
-        ['menu', 'Gestión de carta', $esAdmin],
+        ['menu', 'Gestión de carta', $usuario !== null && $esAdmin],
         ['clientes', 'Mejores clientes', $usuario !== null],
     ];
 
@@ -126,6 +139,8 @@
 
 <main>
 
+    <!-- Mensajes de confirmación -->
+
     <?php if (!empty($mensaje) &&
         !in_array(
             $titulo ?? '',
@@ -138,6 +153,8 @@
         </p>
 
     <?php endif; ?>
+
+    <!-- Mensajes de error -->
 
     <?php if (!empty($errores)): ?>
 

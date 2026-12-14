@@ -1,76 +1,157 @@
 <?php
 declare(strict_types=1);
 
-/** Controlador de la gestión de carta (solo administrador). */
 class MenuController
 {
+    // Constructor del controlador
     public function __construct(private Menu $menu)
     {
     }
 
+    // Controla la gestión de carta
     public function gestionar(): void
     {
         $errores = [];
         $platos = [];
 
         try {
+
+            // Cargamos los platos del CSV
             $platos = $this->menu->cargar();
 
             if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-                // La tabla enviada es la copia de trabajo: añadir y eliminar la modifican sin guardar
+
+                // Recogemos todos los datos de la tabla
                 $platos = $this->recogerPlatos();
+
                 $accion = postTexto('accion');
 
+                // ==========================
+                // AÑADIR PRODUCTO
+                // ==========================
+
                 if ($accion === 'anadir') {
-                    $platos = $this->menu->anadir($platos, ['tipo' => 'Otros', 'nombre' => '', 'precio' => '', 'imagen' => '', 'alergenos' => '']);
-                } elseif (str_starts_with($accion, 'eliminar:')) {
-                    $platos = $this->menu->eliminar($platos, (int)substr($accion, 9));
+
+                    $nuevo = [
+                        'tipo' => 'Otros',
+                        'nombre' => '',
+                        'precio' => '',
+                        'imagen' => '',
+                        'alergenos' => ''
+                    ];
+
+                    $platos = $this->menu->anadir(
+                        $platos,
+                        $nuevo
+                    );
+
+                // ==========================
+                // ELIMINAR PRODUCTO
+                // ==========================
+
+                } elseif (
+                    str_starts_with($accion, 'eliminar:')
+                ) {
+
+                    // Obtenemos la posición del producto
+                    $indice = (int)substr($accion, 9);
+
+                    $platos = $this->menu->eliminar(
+                        $platos,
+                        $indice
+                    );
+
+                // ==========================
+                // GUARDAR CAMBIOS
+                // ==========================
+
                 } elseif ($accion === 'guardar') {
+
+                    // Validamos todos los platos
                     foreach ($platos as $i => $plato) {
-                        $faltan = $this->menu->validarPlato($plato);
+
+                        $faltan = $this->menu->validarPlato(
+                            $plato
+                        );
+
                         if ($faltan) {
-                            $nombre = $plato['nombre'] !== '' ? "«{$plato['nombre']}»" : '(sin nombre)';
-                            $errores[] = 'Plato nº ' . ($i + 1) . " $nombre: falta información (" . implode(', ', $faltan) . ').';
+
+                            $nombre = $plato['nombre'] !== ''
+                                ? $plato['nombre']
+                                : 'Sin nombre';
+
+                            $errores[] =
+                                'Plato nº ' . ($i + 1)
+                                . ' (' . $nombre . ')'
+                                . ': revisa los campos '
+                                . implode(', ', $faltan);
                         }
                     }
+
+                    // Si todos son correctos, guardamos
                     if (!$errores) {
+
                         $this->menu->guardar($platos);
-                        $_SESSION['mensaje'] = 'Carta guardada correctamente.';
+
+                        $_SESSION['mensaje'] =
+                            'Carta guardada correctamente.';
+
                         redirigir('index.php?pagina=menu');
                     }
                 }
             }
+
         } catch (Throwable $ex) {
+
             $errores[] = $ex->getMessage();
         }
 
+        // Enviamos los datos a la vista
         Vista::render('menu', [
-            'titulo'  => 'Gestión de carta',
-            'platos'  => $platos,
-            'tipos'   => TIPOS_MENU,
-            'errores' => $errores,
+            'titulo' => 'Gestión de carta',
+            'platos' => $platos,
+            'tipos' => TIPOS_MENU,
+            'errores' => $errores
         ]);
     }
 
-    /** Lee la tabla enviada por el formulario, limpiando tabuladores y saltos de línea. */
+    // Recoge los platos enviados por el formulario
     private function recogerPlatos(): array
     {
         $platos = [];
-        $entrada = is_array($_POST['plato'] ?? null) ? $_POST['plato'] : [];
+
+        $entrada = is_array($_POST['plato'] ?? null)
+            ? $_POST['plato']
+            : [];
+
         foreach ($entrada as $fila) {
+
             if (!is_array($fila)) {
                 continue;
             }
+
+            // Eliminamos tabuladores y saltos de línea
             $limpiar = fn(string $campo): string =>
-                trim(preg_replace('/[\t\r\n]+/', ' ', is_string($fila[$campo] ?? null) ? $fila[$campo] : '') ?? '');
+                trim(
+                    preg_replace(
+                        '/[\t\r\n]+/',
+                        ' ',
+                        is_string($fila[$campo] ?? null)
+                            ? $fila[$campo]
+                            : ''
+                    ) ?? ''
+                );
+
+            // Guardamos los campos del producto
             $platos[] = [
-                'tipo'      => $limpiar('tipo'),
-                'nombre'    => $limpiar('nombre'),
-                'precio'    => $limpiar('precio'),
-                'imagen'    => $limpiar('imagen'),
-                'alergenos' => $limpiar('alergenos'),
+                'tipo' => $limpiar('tipo'),
+                'nombre' => $limpiar('nombre'),
+                'precio' => $limpiar('precio'),
+                'imagen' => $limpiar('imagen'),
+                'alergenos' => $limpiar('alergenos')
             ];
         }
+
         return $platos;
     }
 }
